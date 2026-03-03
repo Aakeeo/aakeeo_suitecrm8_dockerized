@@ -1,0 +1,51 @@
+services:
+  suitecrm:
+    build: .
+    container_name: aakeeo-suitecrm
+    ports:
+      - "${SUITECRM_PORT:-8080}:80"
+    volumes:
+      - suitecrm_data:/var/www/html
+    environment:
+      - SUITECRM_ADMIN_USER=${SUITECRM_ADMIN_USER:-admin}
+      - SUITECRM_ADMIN_PASSWORD=${SUITECRM_ADMIN_PASSWORD:-admin}
+      - SUITECRM_DEMO_DATA=${SUITECRM_DEMO_DATA:-false}
+      - DB_HOST=${DB_HOST:-db}
+      - DB_NAME=${DB_NAME:-suitecrm}
+      - DB_USER=${DB_USER:-suitecrm}
+      - DB_PASSWORD=${DB_PASSWORD:-suitecrm}
+      - SUITECRM_SITE_URL=${SUITECRM_SITE_URL:-http://localhost:8080}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 5s
+      start_period: 180s
+      retries: 3
+    restart: unless-stopped
+
+  db:
+    image: mariadb:10.6
+    container_name: aakeeo-suitecrm-db
+    volumes:
+      - suitecrm_db_data:/var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD:-rootpassword}
+      - MYSQL_DATABASE=${DB_NAME:-suitecrm}
+      - MYSQL_USER=${DB_USER:-suitecrm}
+      - MYSQL_PASSWORD=${DB_PASSWORD:-suitecrm}
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--silent"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  suitecrm_data:
+    name: aakeeo_suitecrm_app
+  suitecrm_db_data:
+    name: aakeeo_suitecrm_db
