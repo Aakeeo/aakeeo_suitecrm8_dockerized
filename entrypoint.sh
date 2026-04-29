@@ -63,14 +63,15 @@ if [ ! -f "${INSTALL_MARKER}" ]; then
     progress 1 $TOTAL_STEPS "Database is ready."
 
     # Step 2: Run SuiteCRM installer
+    # NOTE: the suitecrm:app:install CLI uses -U/-P for DB creds and -u/-p for site/admin creds.
     progress 2 $TOTAL_STEPS "Installing SuiteCRM (this takes a few minutes)..."
     php bin/console suitecrm:app:install \
-        -u "${DB_USER}" \
-        -p "${DB_PASSWORD}" \
-        -U "${SUITECRM_ADMIN_USER}" \
-        -P "${SUITECRM_ADMIN_PASSWORD}" \
+        -U "${DB_USER}" \
+        -P "${DB_PASSWORD}" \
         -H "${DB_HOST}" \
         -N "${DB_NAME}" \
+        -u "${SUITECRM_ADMIN_USER}" \
+        -p "${SUITECRM_ADMIN_PASSWORD}" \
         -S "${SUITECRM_SITE_URL}" \
         -d "${DEMO_DATA}" \
         --no-interaction
